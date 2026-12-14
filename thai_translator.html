@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="th" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <title>โปรแกรมแปลภาษาอัจฉริยะ Pro (AI Smart Translator)</title>
+    
+    <!-- การตั้งค่าสำหรับใช้งานบนมือถือ iOS และ Android (PWA / Web App Mode) -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="แปลภาษา Pro">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#1e3a8a">
+    <!-- ไอคอนแอปสำหรับหน้าจอโฮมมือถือ (SVG Inline) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%232563eb'/%3E%3Ctext x='50' y='66' font-size='52' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3E文A%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%232563eb'/%3E%3Ctext x='50' y='66' font-size='52' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3E文A%3C/text%3E%3C/svg%3E">
+
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทยและภาษาเอเชียที่ชัดเจนสวยงาม -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Noto+Sans+KR:wght@400;700;900&family=Noto+Sans+SC:wght@400;700;900&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Noto Sans JP', 'Noto Sans SC', 'Noto Sans KR', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* ปรับแต่ง Scrollbar ให้ชัดเจน */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+        /* เอฟเฟกต์คลื่นเสียงไมโครโฟน */
+        @keyframes micWave {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .mic-listening {
+            animation: micWave 1.5s infinite;
+        }
+
+        /* รองรับ Safe Area บนมือถือที่มีรอยบาก (iPhone / Android รุ่นใหม่) */
+        body {
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+    </style>
+</head>
+<body class="bg-slate-200 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-200 selection:bg-blue-600 selection:text-white">
+
+    <!-- ส่วนหัวของเว็บไซต์ (Header) แถบสีน้ำเงินเข้มไล่เฉด คมชัด ไม่กลืนกับพื้นหลัง -->
+    <header class="bg-gradient-to-r from-blue-900 via-indigo-900 to-blue-800 dark:from-slate-900 dark:via-indigo-950 dark:to-slate-900 text-white border-b-2 border-blue-700/60 dark:border-slate-800 sticky top-0 z-20 shadow-md">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <!-- โลโก้และชื่อแอป -->
+            <div class="flex items-center space-x-2.5 sm:space-x-3">
+                <div class="bg-white/15 backdrop-blur-xs text-white p-2 rounded-xl border border-white/25 shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-sky-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <h1 class="text-base sm:text-xl font-bold text-white tracking-tight">แปลภาษาอัจฉริยะ</h1>
+                        <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-400 text-slate-950 rounded-md shadow-xs">PRO</span>
+                    </div>
+                    <p class="text-xs text-blue-200 hidden sm:block">แบ่งสีชัดเจน อ่านง่าย ใช้ได้ทั้งคอมและมือถือ iOS / Android</p>
+                </div>
+            </div>
+            
+            <!-- เครื่องมือด้านขวา: ปรับขนาดอักษร + วิธีใช้บนมือถือ + คลังคำศัพท์ + โหมดกลางคืน -->
+            <div class="flex items-center space-x-1.5 sm:space-x-2.5">
+                <!-- ปุ่มปรับขนาดตัวอักษร -->
+                <div class="hidden lg:flex items-center space-x-1 bg-blue-950/60 p-1 rounded-xl border border-blue-700/60">
+                    <span class="text-xs text-blue-200 pl-2 pr-1">ขนาดอักษร:</span>
+                    <button type="button" onclick="setFontSize('normal')" id="btnFontNormal" class="px-2.5 py-1 text-xs font-medium rounded-lg transition-colors text-blue-100 hover:bg-white/10">ปกติ</button>
+                    <button type="button" onclick="setFontSize('large')" id="btnFontLarge" class="px-2.5 py-1 text-sm font-bold rounded-lg transition-colors bg-white text-blue-900 shadow-sm">ใหญ่</button>
+                    <button type="button" onclick="setFontSize('xlarge')" id="btnFontXLarge" class="px-2.5 py-1 text-base font-bold rounded-lg transition-colors text-blue-100 hover:bg-white/10">ใหญ่มาก</button>
+                </div>
+
+                <!-- ปุ่มวิธีใช้บนมือถือ iOS / Android -->
+                <button type="button" onclick="openMobileGuide()" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 text-sky-100 border border-sky-400/40 transition-colors flex items-center gap-1.5 text-xs font-semibold" title="วิธีนำไปใช้บนมือถือ iOS และ Android">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-sky-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                    <span class="hidden md:inline">ใช้บนมือถือ</span>
+                </button>
+
+                <!-- ปุ่มเปิดลิ้นชัก ประวัติ & รายการโปรด -->
+                <button type="button" onclick="toggleDrawer()" class="relative p-2 sm:px-3 sm:py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 transition-colors flex items-center gap-1.5 text-xs font-semibold" title="ประวัติและรายการโปรด">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-300" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                    </svg>
+                    <span class="hidden sm:inline">คลังคำศัพท์</span>
+                    <span id="savedBadge" class="hidden bg-amber-400 text-slate-950 font-bold text-[10px] px-1.5 py-0.2 rounded-full">0</span>
+                </button>
+
+                <!-- ปุ่มสลับโหมดถนอมสายตา (Dark Mode) -->
+                <button type="button" id="themeToggleBtn" onclick="toggleDarkMode()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-amber-300 border border-white/25 transition-colors" title="สลับโหมดกลางวัน / กลางคืน">
+                    <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                    </svg>
+                    <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- กล่องแจ้งเตือน (Toast Notification) -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center space-x-3">
+            <span class="text-emerald-400">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                </svg>
+            </span>
+            <span id="toastMessage" class="text-sm font-medium">ดำเนินการเรียบร้อยแล้ว</span>
+        </div>
+    </div>
+
+    <!-- พื้นที่ทำงานหลัก (Main Content) -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+        
+        <!-- แถบควบคุมภาษา (ต้นฉบับ ⇄ ปลายทาง) และ ระดับความสุภาพ (Tone Selector) -->
+        <div class="bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl shadow-md border-2 border-slate-300 dark:border-slate-700 mb-5 transition-colors">
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3.5">
+                
+                <!-- ส่วนเลือกภาษาต้นฉบับ + ปุ่มสลับภาษา + ภาษาปลายทาง -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                    <!-- เลือกภาษาต้นฉบับ (โทนสีฟ้าให้เข้ากับกล่องซ้าย) -->
+                    <div class="flex items-center gap-1.5 bg-blue-100 dark:bg-blue-950/80 px-3 py-2 rounded-xl border border-blue-300 dark:border-blue-800">
+                        <span class="text-xs font-semibold text-blue-700 dark:text-blue-300">ต้นฉบับ:</span>
+                        <select id="sourceLangSelect" class="bg-transparent text-sm font-bold text-blue-950 dark:text-blue-200 focus:outline-none cursor-pointer">
+                            <option value="ไทย|th-TH" selected>🇹🇭 ไทย (Thai)</option>
+                            <option value="อังกฤษ|en-US">🇬🇧 อังกฤษ (English)</option>
+                            <option value="ญี่ปุ่น|ja-JP">🇯🇵 ญี่ปุ่น (日本語)</option>
+                            <option value="จีนกลาง|zh-CN">🇨🇳 จีน (中文)</option>
+                            <option value="เกาหลี|ko-KR">🇰🇷 เกาหลี (한국어)</option>
+                            <option value="ฝรั่งเศส|fr-FR">🇫🇷 ฝรั่งเศส (Français)</option>
+                            <option value="เยอรมัน|de-DE">🇩🇪 เยอรมัน (Deutsch)</option>
+                            <option value="สเปน|es-ES">🇪🇸 สเปน (Español)</option>
+                            <option value="เวียดนาม|vi-VN">🇻🇳 เวียดนาม (Tiếng Việt)</option>
+                        </select>
+                    </div>
+
+                    <!-- ปุ่มสลับภาษาด่วน (Swap Languages) -->
+                    <button type="button" id="swapLangBtn" onclick="swapLanguages()" title="สลับภาษาต้นฉบับและภาษาแปล" class="p-2.5 rounded-xl bg-amber-100 dark:bg-amber-950/70 hover:bg-amber-200 dark:hover:bg-amber-900 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800 transition-all active:scale-95 shadow-xs">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                        </svg>
+                    </button>
+
+                    <!-- ปุ่มเลือกภาษาปลายทางด่วน (โทนสีเขียวมรกตให้เข้ากับกล่องขวา) -->
+                    <div class="flex flex-wrap items-center gap-1.5" id="languagePills">
+                        <button type="button" data-lang="อังกฤษ" data-code="en-US" class="lang-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-emerald-600 text-white shadow-sm ring-2 ring-emerald-600 ring-offset-1 dark:ring-offset-slate-900">
+                            🇬🇧 อังกฤษ
+                        </button>
+                        <button type="button" data-lang="ญี่ปุ่น" data-code="ja-JP" class="lang-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700">
+                            🇯🇵 ญี่ปุ่น
+                        </button>
+                        <button type="button" data-lang="จีนกลาง" data-code="zh-CN" class="lang-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700">
+                            🇨🇳 จีน
+                        </button>
+                        <button type="button" data-lang="เกาหลี" data-code="ko-KR" class="lang-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700">
+                            🇰🇷 เกาหลี
+                        </button>
+                        
+                        <select id="moreLanguagesSelect" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 focus:outline-none cursor-pointer">
+                            <option value="" disabled selected>🌐 ภาษาอื่นๆ...</option>
+                            <option value="ไทย|th-TH">🇹🇭 ไทย (Thai)</option>
+                            <option value="ฝรั่งเศส|fr-FR">🇫🇷 ฝรั่งเศส</option>
+                            <option value="เยอรมัน|de-DE">🇩🇪 เยอรมัน</option>
+                            <option value="สเปน|es-ES">🇪🇸 สเปน</option>
+                            <option value="เวียดนาม|vi-VN">🇻🇳 เวียดนาม</option>
+                            <option value="รัสเซีย|ru-RU">🇷🇺 รัสเซีย</option>
+                            <option value="อาหรับ|ar-SA">🇸🇦 อาหรับ</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- ตัวเลือกระดับความสุภาพ + ปรับขนาดตัวอักษรบนมือถือ -->
+                <div class="flex flex-wrap items-center justify-between sm:justify-start gap-2 pt-2.5 xl:pt-0 border-t xl:border-t-0 border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">ระดับภาษา:</span>
+                        <div class="inline-flex bg-slate-200/80 dark:bg-slate-800 p-1 rounded-xl border border-slate-300 dark:border-slate-700">
+                            <button type="button" id="tonePoliteBtn" onclick="setTone('polite')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-blue-700 text-white shadow-sm flex items-center gap-1">
+                                <span>👔 สุภาพ</span>
+                            </button>
+                            <button type="button" id="toneCasualBtn" onclick="setTone('casual')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white flex items-center gap-1">
+                                <span>😊 เป็นกันเอง</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ปุ่มปรับขนาดอักษรสำหรับหน้าจอมือถือ/แท็บเล็ต -->
+                    <div class="flex lg:hidden items-center gap-1 bg-slate-200/80 dark:bg-slate-800 p-1 rounded-xl border border-slate-300 dark:border-slate-700">
+                        <button type="button" onclick="setFontSize('normal')" id="btnFontNormalMobile" class="px-2 py-1 text-xs font-semibold rounded-lg text-slate-700 dark:text-slate-300">ก</button>
+                        <button type="button" onclick="setFontSize('large')" id="btnFontLargeMobile" class="px-2 py-1 text-sm font-bold rounded-lg bg-white dark:bg-slate-700 text-blue-700 dark:text-blue-300 shadow-xs">ก+</button>
+                        <button type="button" onclick="setFontSize('xlarge')" id="btnFontXLargeMobile" class="px-2 py-1 text-base font-black rounded-lg text-slate-700 dark:text-slate-300">ก++</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- โครงสร้างหลัก 2 คอลัมน์ แบ่งสีชัดเจน (ซ้าย: โทนสีฟ้า / ขวา: โทนสีเขียวมรกต) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+            
+            <!-- =================================================================== -->
+            <!-- คอลัมน์ซ้าย: โซนพิมพ์ข้อความต้นฉบับ (ธีมสีฟ้า Royal Blue ชัดเจน) -->
+            <!-- =================================================================== -->
+            <div class="bg-blue-50/90 dark:bg-slate-900 rounded-3xl shadow-lg border-2 border-blue-400 dark:border-blue-700 flex flex-col overflow-hidden transition-all focus-within:ring-4 focus-within:ring-blue-400/30">
+                <!-- แถบหัวกล่องฝั่งซ้ายสีฟ้าเข้ม -->
+                <div class="px-5 py-3.5 bg-blue-200/90 dark:bg-blue-950/90 border-b-2 border-blue-300 dark:border-blue-800 flex items-center justify-between gap-2">
+                    <span class="text-sm sm:text-base font-bold text-blue-950 dark:text-blue-200 flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-blue-600 ring-2 ring-white dark:ring-slate-900"></span>
+                        ช่องพิมพ์ต้นฉบับ (<span id="sourceLangBadge">ไทย</span>)
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <!-- ปุ่มไมโครโฟน พิมพ์ด้วยเสียง (Voice-to-Text) -->
+                        <button type="button" id="micBtn" onclick="toggleVoiceInput()" class="text-xs font-bold text-white bg-blue-700 hover:bg-blue-800 active:bg-blue-900 px-3 py-2 rounded-xl shadow-xs transition-all flex items-center gap-1.5" title="พูดเพื่อพิมพ์ข้อความอัตโนมัติ">
+                            <svg id="micIcon" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                            </svg>
+                            <span id="micBtnText">พูดเพื่อพิมพ์</span>
+                        </button>
+
+                        <!-- ปุ่มล้างข้อความ -->
+                        <button type="button" id="clearBtn" class="text-xs font-bold text-rose-700 dark:text-rose-300 bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/50 px-3 py-2 rounded-xl border border-rose-300 dark:border-rose-800 transition-colors flex items-center gap-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                            <span>ล้าง</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- แถบแจ้งเตือนสถานะขณะกำลังฟังเสียงพูด -->
+                <div id="listeningBanner" class="hidden bg-rose-600 text-white px-5 py-2.5 flex items-center justify-between text-xs font-bold">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-white animate-ping"></span>
+                        <span>กำลังฟังเสียงของคุณ... พูดข้อความได้เลยครับ</span>
+                    </div>
+                    <button type="button" onclick="stopVoiceInput()" class="underline bg-white/20 px-2.5 py-1 rounded-lg">หยุดฟัง</button>
+                </div>
+
+                <!-- กล่องพิมพ์ข้อความพื้นขาวตัดกับกรอบสีฟ้า -->
+                <div class="p-4 sm:p-5 flex-grow flex flex-col">
+                    <div class="bg-white dark:bg-slate-950/90 rounded-2xl border-2 border-blue-200 dark:border-slate-700 p-4 flex-grow flex flex-col shadow-inner">
+                        <textarea 
+                            id="sourceText" 
+                            rows="5" 
+                            placeholder="พิมพ์ข้อความภาษาไทย หรือกดปุ่ม 'พูดเพื่อพิมพ์' ด้านบน..."
+                            class="w-full flex-grow resize-none border-0 focus:ring-0 text-xl sm:text-2xl font-medium text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 leading-relaxed bg-transparent focus:outline-none"
+                        ></textarea>
+                    </div>
+                    
+                    <!-- ตัวอย่างคำศัพท์กดทดลองใช้งาน -->
+                    <div class="mt-4 pt-3 border-t border-blue-200/80 dark:border-slate-800">
+                        <p class="text-xs font-semibold text-blue-800 dark:text-blue-300 mb-2">ประโยคที่ใช้บ่อย (แตะเพื่อแปลทันที):</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="useExample('กรุณาเซ็นชื่อ')" class="text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 text-blue-900 dark:text-blue-200 px-3 py-2 rounded-xl border border-blue-300 dark:border-slate-700 shadow-2xs transition-colors">กรุณาเซ็นชื่อ</button>
+                            <button type="button" onclick="useExample('ขอบคุณมากครับ')" class="text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 text-blue-900 dark:text-blue-200 px-3 py-2 rounded-xl border border-blue-300 dark:border-slate-700 shadow-2xs transition-colors">ขอบคุณมากครับ</button>
+                            <button type="button" onclick="useExample('ราคาเท่าไหร่ครับ')" class="text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 text-blue-900 dark:text-blue-200 px-3 py-2 rounded-xl border border-blue-300 dark:border-slate-700 shadow-2xs transition-colors">ราคาเท่าไหร่ครับ</button>
+                            <button type="button" onclick="useExample('ขอโทษครับ สถานีรถไฟไปทางไหน')" class="text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 text-blue-900 dark:text-blue-200 px-3 py-2 rounded-xl border border-blue-300 dark:border-slate-700 shadow-2xs transition-colors">สถานีรถไฟไปทางไหน</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- แถบปุ่มกดแปลภาษาด้านล่างของช่องซ้าย -->
+                <div class="px-5 py-4 bg-blue-100/90 dark:bg-slate-800/80 border-t-2 border-blue-200 dark:border-slate-800 flex items-center justify-between gap-4">
+                    <span id="charCount" class="text-xs font-semibold text-blue-800 dark:text-slate-400">0 ตัวอักษร</span>
+                    <button 
+                        type="button" 
+                        id="translateBtn" 
+                        class="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 active:scale-98 text-white font-bold text-base sm:text-lg rounded-2xl shadow-lg shadow-blue-600/30 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                        <span>แปลภาษาทันที</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- =================================================================== -->
+            <!-- คอลัมน์ขวา: โซนแสดงผลลัพธ์คำแปล (ธีมสีเขียวมรกต Emerald ชัดเจน) -->
+            <!-- =================================================================== -->
+            <div class="bg-emerald-50/90 dark:bg-slate-900 rounded-3xl shadow-lg border-2 border-emerald-400 dark:border-emerald-700 flex flex-col overflow-hidden relative min-h-[450px] transition-colors">
+                
+                <!-- แถบหัวกล่องฝั่งขวาสีเขียวมรกต -->
+                <div class="px-5 py-3.5 bg-emerald-200/90 dark:bg-emerald-950/90 border-b-2 border-emerald-300 dark:border-emerald-800 flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-sm sm:text-base font-bold text-emerald-950 dark:text-emerald-200 flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-emerald-600 ring-2 ring-white dark:ring-slate-900"></span>
+                        ผลลัพธ์ภาษา<span id="targetLangLabel" class="underline decoration-emerald-600 decoration-2 underline-offset-4">อังกฤษ</span>
+                    </span>
+
+                    <!-- ปุ่มเครื่องมือ: ฟังปกติ / ฟังช้าๆ / ขยายเต็มจอ / ติดดาว / คัดลอก -->
+                    <div id="resultActions" class="flex flex-wrap items-center gap-1.5 opacity-45 pointer-events-none transition-opacity">
+                        <!-- ฟังเสียงปกติ 1.0x -->
+                        <button type="button" onclick="speakTranslation(0.95)" id="speakNormalBtn" title="ฟังเสียงปกติ" class="p-2 bg-white dark:bg-slate-800 hover:bg-emerald-600 hover:text-white dark:hover:bg-emerald-600 text-emerald-800 dark:text-emerald-300 rounded-xl border border-emerald-300 dark:border-slate-700 shadow-2xs transition-colors flex items-center gap-1 text-xs font-bold px-2.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                            </svg>
+                            <span>ฟัง</span>
+                        </button>
+
+                        <!-- ฟังเสียงช้าๆ 0.6x -->
+                        <button type="button" onclick="speakTranslation(0.6)" id="speakSlowBtn" title="ฟังเสียงช้าๆ ชัดๆ" class="p-2 bg-amber-100 dark:bg-slate-800 hover:bg-amber-500 hover:text-white text-amber-900 dark:text-amber-300 rounded-xl border border-amber-300 dark:border-slate-700 shadow-2xs transition-colors flex items-center gap-1 text-xs font-bold px-2.5">
+                            <span>🐢 ช้าๆ</span>
+                        </button>
+
+                        <!-- ขยายเต็มจอ (Flashcard Mode) -->
+                        <button type="button" onclick="openFlashcard()" title="ขยายตัวใหญ่เต็มหน้าจอเพื่อยื่นให้อ่าน" class="p-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl shadow-xs transition-colors flex items-center gap-1 text-xs font-bold px-2.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                            </svg>
+                            <span>เต็มจอ</span>
+                        </button>
+
+                        <!-- ปุ่มติดดาวรายการโปรด -->
+                        <button type="button" id="favoriteBtn" onclick="toggleFavoriteCurrent()" title="บันทึกในรายการโปรด" class="p-2 bg-white dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-slate-700 text-slate-500 rounded-xl border border-emerald-300 dark:border-slate-700 shadow-2xs transition-colors">
+                            <svg id="starIcon" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                            </svg>
+                        </button>
+
+                        <!-- ปุ่มคัดลอก -->
+                        <button type="button" id="copyBtn" title="คัดลอกคำแปล" class="p-2 bg-white dark:bg-slate-800 hover:bg-blue-600 hover:text-white dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl border border-emerald-300 dark:border-slate-700 shadow-2xs transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- สถานะเริ่มต้น (ก่อนกดแปล) -->
+                <div id="emptyState" class="flex-grow flex flex-col items-center justify-center p-8 text-center">
+                    <div class="w-16 h-16 bg-emerald-100 dark:bg-slate-800 rounded-2xl border-2 border-emerald-300 dark:border-slate-700 flex items-center justify-center mb-4 text-emerald-600 dark:text-emerald-400 shadow-xs">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+                        </svg>
+                    </div>
+                    <p class="text-base font-bold text-emerald-950 dark:text-emerald-300">คำแปลขนาดใหญ่จะปรากฏในช่องสีเขียวนี้</p>
+                    <p class="text-sm text-emerald-700 dark:text-slate-400 mt-1">พร้อมคำอ่านออกเสียง ความหมาย แยกคำศัพท์ และปุ่มขยายเต็มจอ</p>
+                </div>
+
+                <!-- สถานะกำลังโหลด -->
+                <div id="loadingState" class="hidden flex-grow flex flex-col items-center justify-center p-8 text-center">
+                    <div class="relative w-14 h-14 mb-4">
+                        <div class="absolute inset-0 rounded-full border-4 border-emerald-200 dark:border-slate-800"></div>
+                        <div class="absolute inset-0 rounded-full border-4 border-emerald-600 border-t-transparent animate-spin"></div>
+                    </div>
+                    <p class="text-base font-bold text-emerald-900 dark:text-emerald-300">กำลังแปลภาษาและวิเคราะห์คำศัพท์...</p>
+                    <p class="text-xs text-emerald-700 dark:text-slate-400 mt-1">โปรดรอสักครู่</p>
+                </div>
+
+                <!-- พื้นที่แสดงผลลัพธ์การแปลจริง -->
+                <div id="resultContent" class="hidden p-4 sm:p-6 flex-grow flex flex-col justify-between space-y-4">
+                    <div>
+                        <!-- 1. กล่องคำแปลหลัก (พื้นขาวตัดกับกรอบสีเขียวชัดเจน) -->
+                        <div class="bg-white dark:bg-slate-950/90 border-2 border-emerald-300 dark:border-emerald-800 rounded-2xl p-4 sm:p-5 mb-4 shadow-xs">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="inline-block text-xs font-bold uppercase tracking-wider text-white bg-emerald-600 px-2.5 py-0.5 rounded-md">คำแปลหลัก</span>
+                                <span id="toneBadge" class="text-xs font-semibold text-emerald-800 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950 px-2.5 py-0.5 rounded-md">ระดับ: สุภาพ / ทางการ</span>
+                            </div>
+                            <div id="translatedMainText" class="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-950 dark:text-white leading-tight break-words">
+                                <!-- ข้อความคำแปล -->
+                            </div>
+                        </div>
+
+                        <!-- 2. กล่องคำอ่าน / การออกเสียง (สีเหลืองอำพันตัดชัดเจน) -->
+                        <div class="bg-amber-100/90 dark:bg-amber-950/40 border-2 border-amber-300 dark:border-amber-700 rounded-2xl p-4 mb-4 shadow-2xs">
+                            <div class="flex items-center gap-2 text-amber-900 dark:text-amber-300 text-xs font-bold uppercase tracking-wider mb-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-700 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                                </svg>
+                                คำอ่าน / การออกเสียง
+                            </div>
+                            <p id="pronunciationText" class="text-base sm:text-lg font-bold text-amber-950 dark:text-amber-100 leading-relaxed"></p>
+                            <p id="thaiPhoneticText" class="text-sm sm:text-base text-amber-900 dark:text-amber-300 mt-1 font-semibold"></p>
+                        </div>
+
+                        <!-- 3. แยกคำศัพท์สำคัญในประโยค (Word-by-Word Breakdown) -->
+                        <div id="vocabBreakdownBox" class="mb-4">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-900 dark:text-emerald-300 mb-2 flex items-center gap-1.5">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                                </svg>
+                                แยกคำศัพท์สำคัญในประโยค
+                            </h3>
+                            <div id="vocabPillsContainer" class="flex flex-wrap gap-2">
+                                <!-- ป้ายคำศัพท์จะถูกสร้างด้วย JS -->
+                            </div>
+                        </div>
+
+                        <!-- 4. กล่องความหมายเพิ่มเติม และตัวอย่างการใช้ (พื้นขาวขอบเขียว) -->
+                        <div class="bg-white dark:bg-slate-800/90 border-2 border-emerald-200 dark:border-slate-700 rounded-2xl p-4 space-y-2.5 shadow-2xs">
+                            <div>
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400 mb-1">ความหมายและบริบท</h3>
+                                <p id="meaningText" class="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-200 leading-relaxed"></p>
+                            </div>
+                            
+                            <div id="exampleBox" class="pt-2.5 border-t border-emerald-100 dark:border-slate-700">
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400 mb-1">ตัวอย่างประโยค</h3>
+                                <p id="exampleSentence" class="text-sm sm:text-base font-bold text-blue-900 dark:text-blue-300"></p>
+                                <p id="exampleTranslation" class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 mt-0.5"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- สถานะแจ้งเตือนข้อผิดพลาด -->
+                <div id="errorState" class="hidden flex-grow flex flex-col items-center justify-center p-8 text-center">
+                    <div class="w-14 h-14 bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 rounded-2xl flex items-center justify-center mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-800 dark:text-white">เกิดข้อผิดพลาดในการแปลภาษา</h3>
+                    <p id="errorMessage" class="text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-md">กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่อีกครั้ง</p>
+                    <button type="button" onclick="translateText()" class="mt-4 px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold rounded-xl transition-colors">
+                        ลองใหม่อีกครั้ง
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- หน้าต่างแนะนำวิธีนำโปรแกรมไปใช้งานบนมือถือ iOS และ Android -->
+    <div id="mobileGuideModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border-2 border-blue-400 dark:border-slate-700 rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl">
+            <div class="bg-gradient-to-r from-blue-800 to-indigo-800 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-sky-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                    <h3 class="text-lg font-bold">วิธีใช้งานบนมือถือ iOS และ Android</h3>
+                </div>
+                <button type="button" onclick="closeMobileGuide()" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto text-sm text-slate-700 dark:text-slate-300">
+                <p class="font-medium text-slate-800 dark:text-slate-200">
+                    ไฟล์ HTML นี้ถูกออกแบบให้ทำงานเป็น <strong class="text-blue-700 dark:text-blue-400">Web App (PWA)</strong> ซึ่งสามารถเปิดใช้งานและสร้างไอคอนบนหน้าจอมือถือได้ทั้ง 2 ระบบโดยไม่ต้องผ่าน App Store / Play Store ครับ:
+                </p>
+
+                <!-- วิธีที่ 1: นำขึ้นเว็บฟรีแล้วเพิ่มลงหน้าจอโฮม (แนะนำที่สุด) -->
+                <div class="bg-blue-50 dark:bg-slate-800/80 border border-blue-200 dark:border-slate-700 rounded-2xl p-4 space-y-2">
+                    <h4 class="font-bold text-blue-900 dark:text-blue-300 flex items-center gap-1.5">
+                        <span class="bg-blue-600 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">1</span>
+                        วิธีที่สะดวกที่สุด: ฝากไฟล์ฟรี + เพิ่มลงหน้าจอโฮม
+                    </h4>
+                    <p class="text-xs leading-relaxed">
+                        นำไฟล์ <code class="bg-white dark:bg-slate-900 px-1.5 py-0.5 rounded border font-mono">thai_translator.html</code> ไปวางบนเว็บฝากไฟล์ฟรี เช่น <strong>Netlify Drop (app.netlify.com/drop)</strong> หรือ <strong>GitHub Pages</strong> จะได้ลิงก์ URL มาเปิดบนมือถือ:
+                    </p>
+                    <ul class="text-xs space-y-1.5 pl-4 list-disc">
+                        <li><strong>📱 สำหรับ iPhone / iPad (iOS):</strong> เปิดลิงก์ด้วยแอป <strong>Safari</strong> → กดปุ่ม <strong>แชร์ (รูปสี่เหลี่ยมมีลูกศรชี้ขึ้น)</strong> ด้านล่าง → เลือก <strong>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</strong></li>
+                        <li><strong>🤖 สำหรับ Android (Samsung, Oppo, Vivo ฯลฯ):</strong> เปิดลิงก์ด้วยแอป <strong>Chrome</strong> → กดปุ่ม <strong>จุด 3 จุด (⋮)</strong> มุมขวาบน → เลือก <strong>"เพิ่มลงในหน้าจอหลัก" (Add to Home screen)</strong></li>
+                    </ul>
+                </div>
+
+                <!-- วิธีที่ 2: เปิดไฟล์ HTML ในเครื่องมือถือโดยตรง -->
+                <div class="bg-emerald-50 dark:bg-slate-800/80 border border-emerald-200 dark:border-slate-700 rounded-2xl p-4 space-y-2">
+                    <h4 class="font-bold text-emerald-900 dark:text-emerald-300 flex items-center gap-1.5">
+                        <span class="bg-emerald-600 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">2</span>
+                        วิธีส่งไฟล์เข้ามือถือโดยตรง (ไม่ต้องฝากเว็บ)
+                    </h4>
+                    <ul class="text-xs space-y-1.5 pl-4 list-disc">
+                        <li><strong>📱 iPhone / iPad:</strong> ส่งไฟล์เข้าแอป <strong>Files (ไฟล์)</strong> หรือ Line Keep → แตะเปิดไฟล์ได้เลย (ใช้งานแปลและดูคำศัพท์ได้ทันที)</li>
+                        <li><strong>🤖 Android:</strong> ส่งไฟล์เข้ามือถือ แล้วเปิดผ่านแอป <strong>Chrome</strong> หรือแอปจัดการไฟล์ (File Manager) เพื่อใช้งานได้ทันทีเช่นกัน</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="px-6 py-3.5 bg-slate-100 dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 flex justify-end">
+                <button type="button" onclick="closeMobileGuide()" class="px-6 py-2.5 bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm rounded-xl shadow-sm">
+                    เข้าใจแล้ว
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- หน้าต่างขยายเต็มจอ (Full-Screen Flashcard Modal) สำหรับยื่นให้ชาวต่างชาติอ่าน -->
+    <div id="flashcardModal" class="fixed inset-0 z-50 hidden bg-slate-950 text-white flex flex-col justify-between p-6 sm:p-10 transition-opacity">
+        <div class="flex items-center justify-between">
+            <span class="px-3.5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs sm:text-sm font-bold tracking-wide">
+                โหมดแสดงข้อความเต็มจอ (ยื่นให้อ่าน)
+            </span>
+            <button type="button" onclick="closeFlashcard()" class="p-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white transition-colors flex items-center gap-2 text-sm font-bold">
+                <span>ปิดหน้าต่าง</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="my-auto text-center max-w-5xl mx-auto px-2">
+            <p id="flashcardSource" class="text-base sm:text-xl text-slate-400 mb-4 font-normal"></p>
+            <h2 id="flashcardMain" class="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black text-white leading-tight tracking-tight break-words mb-6"></h2>
+            <p id="flashcardPronunciation" class="text-xl sm:text-3xl text-amber-300 font-bold"></p>
+            <p id="flashcardThaiReading" class="text-lg sm:text-2xl text-emerald-300 mt-2 font-medium"></p>
+        </div>
+
+        <div class="flex justify-center gap-4 pb-4">
+            <button type="button" onclick="speakTranslation(0.95)" class="px-8 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg shadow-xl flex items-center gap-3 transition-transform active:scale-95">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                <span>เล่นเสียงอ่าน</span>
+            </button>
+            <button type="button" onclick="speakTranslation(0.6)" class="px-6 py-4 rounded-2xl bg-white/15 hover:bg-white/25 text-amber-300 font-bold text-lg flex items-center gap-2 transition-transform active:scale-95">
+                <span>🐢 ช้าๆ</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ลิ้นชักด้านข้างสำหรับ ประวัติการแปล & รายการโปรด (History & Favorites Drawer) -->
+    <div id="drawerBackdrop" onclick="toggleDrawer()" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs transition-opacity"></div>
+    <aside id="historyDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white dark:bg-slate-900 shadow-2xl border-l-2 border-slate-300 dark:border-slate-800 transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="p-5 bg-blue-900 text-white flex items-center justify-between">
+            <h2 class="text-lg font-bold">คลังคำศัพท์ส่วนตัว</h2>
+            <button type="button" onclick="toggleDrawer()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="p-3 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex gap-2">
+            <button type="button" id="tabFavorites" onclick="switchDrawerTab('favorites')" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold bg-blue-700 text-white shadow-sm transition-colors">
+                ⭐️ รายการโปรด (<span id="favCountTab">0</span>)
+            </button>
+            <button type="button" id="tabHistory" onclick="switchDrawerTab('history')" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 transition-colors">
+                🕒 ประวัติการแปล (<span id="histCountTab">0</span>)
+            </button>
+        </div>
+
+        <div id="drawerListContainer" class="flex-grow overflow-y-auto p-4 space-y-3">
+            <!-- รายการจะถูกสร้างด้วย JavaScript -->
+        </div>
+
+        <div class="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900">
+            <button type="button" id="clearStorageBtn" onclick="clearCurrentTabList()" class="w-full py-2.5 rounded-xl border-2 border-rose-300 dark:border-rose-900/60 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-bold transition-colors">
+                ล้างรายการทั้งหมดในหมวดนี้
+            </button>
+        </div>
+    </aside>
+
+    <!-- ส่วนท้าย (Footer) -->
+    <footer class="py-3.5 px-4 text-center text-xs font-medium text-slate-600 dark:text-slate-400 border-t border-slate-300 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 mt-auto transition-colors">
+        กด <kbd class="px-1.5 py-0.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded text-slate-800 dark:text-slate-300 font-sans shadow-2xs">Ctrl + Enter</kbd> เพื่อแปลทันที • รองรับการใช้งานบนคอมพิวเตอร์ iOS และ Android (By Somsak)
+    </footer>
+
+    <!-- ส่วนควบคุมการทำงานด้วย JavaScript -->
+    <script>
+        const apiKey = ""; // ระบบจัดการให้อัตโนมัติ
+
+        // สถานะหลักของแอปพลิเคชัน
+        let currentSourceLang = "ไทย";
+        let currentSourceCode = "th-TH";
+        let currentTargetLang = "อังกฤษ";
+        let currentLangCode = "en-US";
+        let currentTone = "polite";
+        let currentFontSize = "large";
+        let currentResultData = null;
+        let currentDrawerTab = "favorites";
+
+        // โหลดข้อมูลที่บันทึกไว้ใน localStorage
+        let favoritesList = JSON.parse(localStorage.getItem('ai_translator_favorites') || '[]');
+        let historyList = JSON.parse(localStorage.getItem('ai_translator_history') || '[]');
+
+        // คลังคำศัพท์พื้นฐานในตัว
+        const builtInDictionary = {
+            "กรุณาเซ็นชื่อ": {
+                "en-US": {
+                    polite: {
+                        translation: "Please sign here.",
+                        pronunciation: "pliːz saɪn hɪər",
+                        thai_reading: "พลีส ไซน์ เฮียร์",
+                        meaning: "ใช้ขอให้ลงลายมือชื่อในเอกสารอย่างสุภาพ",
+                        example: "Please sign here at the bottom of the form.",
+                        example_th: "กรุณาเซ็นชื่อตรงด้านล่างของแบบฟอร์มครับ",
+                        vocab: [
+                            { word: "Please", reading: "พลีส", meaning: "กรุณา / โปรด" },
+                            { word: "sign", reading: "ไซน์", meaning: "เซ็นชื่อ / ลงนาม" },
+                            { word: "here", reading: "เฮียร์", meaning: "ตรงนี้ / ที่นี่" }
+                        ]
+                    },
+                    casual: {
+                        translation: "Sign right here.",
+                        pronunciation: "saɪn raɪt hɪər",
+                        thai_reading: "ไซน์ ไรท์ เฮียร์",
+                        meaning: "บอกให้เซ็นชื่อตรงนี้แบบสั้นๆ เป็นกันเอง",
+                        example: "Just sign right here and you're good to go.",
+                        example_th: "เซ็นตรงนี้ได้เลย แล้วก็เรียบร้อยแล้ว",
+                        vocab: [
+                            { word: "Sign", reading: "ไซน์", meaning: "เซ็นชื่อ" },
+                            { word: "right here", reading: "ไรท์ เฮียร์", meaning: "ตรงนี้เลย" }
+                        ]
+                    }
+                },
+                "ja-JP": {
+                    polite: {
+                        translation: "こちらにご署名ください",
+                        pronunciation: "Kochira ni go-shomei kudasai",
+                        thai_reading: "โคจิระ นิ โกะ-โชเม คุดาไซ",
+                        meaning: "ประโยคขอร้องอย่างสุภาพให้เซ็นชื่อตรงจุดที่ระบุ",
+                        example: "確認の上、こちらにご署名ください。",
+                        example_th: "กรุณาตรวจสอบแล้วเซ็นชื่อตรงนี้ครับ",
+                        vocab: [
+                            { word: "こちら (Kochira)", reading: "โคจิระ", meaning: "ทางนี้ / ตรงนี้ (สุภาพ)" },
+                            { word: "ご署名 (Go-shomei)", reading: "โกะ-โชเม", meaning: "การลงลายมือชื่อ" },
+                            { word: "ください (Kudasai)", reading: "คุดาไซ", meaning: "กรุณา..." }
+                        ]
+                    },
+                    casual: {
+                        translation: "ここにサインしてね",
+                        pronunciation: "Koko ni sain shite ne",
+                        thai_reading: "โคโคะ นิ ซาอิน ชิเตะ เนะ",
+                        meaning: "บอกให้เซ็นชื่อตรงนี้แบบเป็นกันเองกับเพื่อนหรือคนคุ้นเคย",
+                        example: "ここにサインしてくれる？",
+                        example_th: "เซ็นชื่อตรงนี้ให้หน่อยได้ไหม?",
+                        vocab: [
+                            { word: "ここ (Koko)", reading: "โคโคะ", meaning: "ที่นี่ / ตรงนี้" },
+                            { word: "サイン (Sain)", reading: "ซาอิน", meaning: "ลายเซ็น (ทับศัพท์ Sign)" }
+                        ]
+                    }
+                },
+                "zh-CN": {
+                    polite: {
+                        translation: "请在这里签名",
+                        pronunciation: "Qǐng zài zhèlǐ qiānmíng",
+                        thai_reading: "ฉิ่ง ไจ้ เจ้อหลี่ เชียนหมิง",
+                        meaning: "ใช้ขอให้เซ็นชื่ออย่างสุภาพ",
+                        example: "请在这里签名并写上日期。",
+                        example_th: "กรุณาเซ็นชื่อตรงนี้และลงวันที่ด้วยครับ",
+                        vocab: [
+                            { word: "请 (Qǐng)", reading: "ฉิ่ง", meaning: "กรุณา / เชิญ" },
+                            { word: "这里 (Zhèlǐ)", reading: "เจ้อหลี่", meaning: "ที่นี่ / ตรงนี้" },
+                            { word: "签名 (Qiānmíng)", reading: "เชียนหมิง", meaning: "เซ็นชื่อ" }
+                        ]
+                    },
+                    casual: {
+                        translation: "在这儿签个名",
+                        pronunciation: "Zài zhèr qiān gè míng",
+                        thai_reading: "ไจ้ เจ้อร์ เชียน เก้อ หมิง",
+                        meaning: "พูดแบบเป็นกันเองให้เซ็นชื่อตรงนี้",
+                        example: "你在这儿签个名就行。",
+                        example_th: "เธอเซ็นชื่อตรงนี้ก็พอแล้ว",
+                        vocab: [
+                            { word: "这儿 (Zhèr)", reading: "เจ้อร์", meaning: "ตรงนี้ (ภาษาพูด)" },
+                            { word: "签名 (Qiānmíng)", reading: "เชียนหมิง", meaning: "เซ็นชื่อ" }
+                        ]
+                    }
+                },
+                "ko-KR": {
+                    polite: {
+                        translation: "여기에 서명해 주세요",
+                        pronunciation: "Yeogie seomyeonghae juseyo",
+                        thai_reading: "ยอกีเอ ซอมยองแฮ จูเซโย",
+                        meaning: "ประโยคสุภาพสำหรับขอให้ลงลายมือชื่อ",
+                        example: "확인 후 여기에 서명해 주세요.",
+                        example_th: "หลังจากตรวจสอบแล้ว กรุณาเซ็นชื่อตรงนี้ครับ",
+                        vocab: [
+                            { word: "여기 (Yeogi)", reading: "ยอกี", meaning: "ที่นี่ / ตรงนี้" },
+                            { word: "서명 (Seomyeong)", reading: "ซอมยอง", meaning: "ลายเซ็น" },
+                            { word: "주세요 (Juseyo)", reading: "จูเซโย", meaning: "กรุณาให้..." }
+                        ]
+                    },
+                    casual: {
+                        translation: "여기에 사인해 줘",
+                        pronunciation: "Yeogie sainhae jwo",
+                        thai_reading: "ยอกีเอ ซาอินแฮ จวอ",
+                        meaning: "พูดแบบเป็นกันเองกับเพื่อนหรือรุ่นน้อง",
+                        example: "여기 밑에 사인해 줘.",
+                        example_th: "เซ็นชื่อตรงด้านล่างนี้ให้หน่อยนะ",
+                        vocab: [
+                            { word: "여기 (Yeogi)", reading: "ยอกี", meaning: "ตรงนี้" },
+                            { word: "사인 (Sain)", reading: "ซาอิน", meaning: "ลายเซ็น" }
+                        ]
+                    }
+                }
+            },
+            "ขอบคุณมากครับ": {
+                "en-US": {
+                    polite: {
+                        translation: "Thank you very much.",
+                        pronunciation: "θæŋk juː ˈveri mʌtʃ",
+                        thai_reading: "แธงก์ ยู เวรี มัช",
+                        meaning: "แสดงความขอบคุณอย่างสุภาพและจริงใจ",
+                        example: "Thank you very much for your help.",
+                        example_th: "ขอบคุณมากครับสำหรับความช่วยเหลือ",
+                        vocab: [
+                            { word: "Thank you", reading: "แธงก์ ยู", meaning: "ขอบคุณ" },
+                            { word: "very much", reading: "เวรี มัช", meaning: "อย่างมาก" }
+                        ]
+                    },
+                    casual: {
+                        translation: "Thanks a lot!",
+                        pronunciation: "θæŋks ə lɒt",
+                        thai_reading: "แธงส์ อะ ลอท",
+                        meaning: "ขอบคุณมากแบบเป็นกันเองกับเพื่อน",
+                        example: "Thanks a lot for bringing this!",
+                        example_th: "ขอบใจมากที่เอาสิ่งนี้มาให้นะ!",
+                        vocab: [
+                            { word: "Thanks", reading: "แธงส์", meaning: "ขอบใจ / ขอบคุณ" },
+                            { word: "a lot", reading: "อะ ลอท", meaning: "มากๆ" }
+                        ]
+                    }
+                },
+                "ja-JP": {
+                    polite: {
+                        translation: "ありがとうございます",
+                        pronunciation: "Arigatō gozaimasu",
+                        thai_reading: "อาริกาโตะ โกไซมัส",
+                        meaning: "คำขอบคุณมาตรฐานที่สุภาพ ใช้ได้กับทุกคน",
+                        example: "本当にありがとうございます。",
+                        example_th: "ขอบคุณมากจริงๆ ครับ",
+                        vocab: [
+                            { word: "ありがとう (Arigatō)", reading: "อาริกาโตะ", meaning: "ขอบคุณ" },
+                            { word: "ございます (Gozaimasu)", reading: "โกไซมัส", meaning: "คำลงท้ายแสดงความสุภาพ" }
+                        ]
+                    },
+                    casual: {
+                        translation: "本当にありがとう！",
+                        pronunciation: "Hontō ni arigatō!",
+                        thai_reading: "ฮนโต นิ อาริกาโตะ",
+                        meaning: "ขอบใจมากจริงๆ (ใช้กับเพื่อนสนิท)",
+                        example: "手伝ってくれてありがとう！",
+                        example_th: "ขอบใจที่มาช่วยนะ!",
+                        vocab: [
+                            { word: "本当に (Hontō ni)", reading: "ฮนโต นิ", meaning: "จริงๆ / มากๆ" },
+                            { word: "ありがとう (Arigatō)", reading: "อาริกาโตะ", meaning: "ขอบใจ" }
+                        ]
+                    }
+                }
+            },
+            "ราคาเท่าไหร่ครับ": {
+                "en-US": {
+                    polite: {
+                        translation: "How much does this cost?",
+                        pronunciation: "haʊ mʌtʃ dʌz ðɪs kɒst",
+                        thai_reading: "ฮาว มัช ดัส ดิส คอสท์",
+                        meaning: "ถามราคาสินค้าอย่างสุภาพ",
+                        example: "Excuse me, how much does this cost?",
+                        example_th: "ขอโทษครับ ชิ้นนี้ราคาเท่าไหร่ครับ",
+                        vocab: [
+                            { word: "How much", reading: "ฮาว มัช", meaning: "เท่าไหร่" },
+                            { word: "cost", reading: "คอสท์", meaning: "มีราคา / มูลค่า" }
+                        ]
+                    },
+                    casual: {
+                        translation: "How much is this?",
+                        pronunciation: "haʊ mʌtʃ ɪz ðɪs",
+                        thai_reading: "ฮาว มัช อีส ดิส",
+                        meaning: "ถามราคาแบบสั้นๆ เข้าใจง่าย",
+                        example: "How much is this one?",
+                        example_th: "อันนี้เท่าไหร่?",
+                        vocab: [
+                            { word: "How much", reading: "ฮาว มัช", meaning: "เท่าไหร่" },
+                            { word: "this", reading: "ดิส", meaning: "อันนี้ / สิ่งนี้" }
+                        ]
+                    }
+                },
+                "ja-JP": {
+                    polite: {
+                        translation: "これはいくらですか？",
+                        pronunciation: "Kore wa ikura desu ka?",
+                        thai_reading: "โคเระ วะ อิคุระ เดส ก๊ะ",
+                        meaning: "ถามราคาสินค้าอย่างสุภาพ",
+                        example: "すみません、これはいくらですか？",
+                        example_th: "ขอโทษครับ อันนี้ราคาเท่าไหร่ครับ",
+                        vocab: [
+                            { word: "これ (Kore)", reading: "โคเระ", meaning: "อันนี้" },
+                            { word: "いくら (Ikura)", reading: "อิคุระ", meaning: "ราคาเท่าไหร่" }
+                        ]
+                    },
+                    casual: {
+                        translation: "これいくら？",
+                        pronunciation: "Kore ikura?",
+                        thai_reading: "โคเระ อิคุระ",
+                        meaning: "ถามราคาแบบสั้นๆ เป็นกันเอง",
+                        example: "ねえ、これいくら？",
+                        example_th: "นี่ อันนี้เท่าไหร่เหรอ?",
+                        vocab: [
+                            { word: "これ (Kore)", reading: "โคเระ", meaning: "อันนี้" },
+                            { word: "いくら (Ikura)", reading: "อิคุระ", meaning: "เท่าไหร่" }
+                        ]
+                    }
+                }
+            },
+            "ขอโทษครับ สถานีรถไฟไปทางไหน": {
+                "en-US": {
+                    polite: {
+                        translation: "Excuse me, which way is the train station?",
+                        pronunciation: "ɪkˈskjuːz miː wɪtʃ weɪ ɪz ðə treɪn ˈsteɪʃn",
+                        thai_reading: "เอ็กซ์คิวส์ มี วิช เวย์ อีส เดอะ เทรน สเตชัน",
+                        meaning: "สอบถามเส้นทางไปสถานีรถไฟอย่างสุภาพ",
+                        example: "Excuse me, could you tell me which way is the train station?",
+                        example_th: "ขอโทษครับ ช่วยบอกทางไปสถานีรถไฟหน่อยได้ไหมครับ",
+                        vocab: [
+                            { word: "Excuse me", reading: "เอ็กซ์คิวส์ มี", meaning: "ขอโทษครับ/ค่ะ (ใช้เกริ่นถาม)" },
+                            { word: "which way", reading: "วิช เวย์", meaning: "ไปทางไหน" },
+                            { word: "train station", reading: "เทรน สเตชัน", meaning: "สถานีรถไฟ" }
+                        ]
+                    },
+                    casual: {
+                        translation: "Where is the train station?",
+                        pronunciation: "weər ɪz ðə treɪn ˈsteɪʃn",
+                        thai_reading: "แวร์ อีส เดอะ เทรน สเตชัน",
+                        meaning: "ถามว่าสถานีรถไฟอยู่ที่ไหนแบบสั้นกระชับ",
+                        example: "Hey, where is the nearest train station?",
+                        example_th: "นี่ สถานีรถไฟที่ใกล้ที่สุดอยู่ตรงไหนเหรอ?",
+                        vocab: [
+                            { word: "Where", reading: "แวร์", meaning: "ที่ไหน" },
+                            { word: "train station", reading: "เทรน สเตชัน", meaning: "สถานีรถไฟ" }
+                        ]
+                    }
+                },
+                "ja-JP": {
+                    polite: {
+                        translation: "すみません、駅はどちらですか？",
+                        pronunciation: "Sumimasen, eki wa dochira desu ka?",
+                        thai_reading: "ซุมิมาเซน เอกิ วะ โดจิระ เดส ก๊ะ",
+                        meaning: "ถามทางไปสถานีรถไฟอย่างสุภาพ",
+                        example: "すみません、一番近い駅はどちらですか？",
+                        example_th: "ขอโทษครับ สถานีรถไฟที่ใกล้ที่สุดไปทางไหนครับ",
+                        vocab: [
+                            { word: "すみません (Sumimasen)", reading: "ซุมิมาเซน", meaning: "ขอโทษครับ/ค่ะ" },
+                            { word: "駅 (Eki)", reading: "เอกิ", meaning: "สถานีรถไฟ" },
+                            { word: "どちら (Dochira)", reading: "โดจิระ", meaning: "ทางไหน (สุภาพ)" }
+                        ]
+                    },
+                    casual: {
+                        translation: "駅はどこ？",
+                        pronunciation: "Eki wa doko?",
+                        thai_reading: "เอกิ วะ โดโคะ",
+                        meaning: "ถามทางไปสถานีรถไฟแบบเป็นกันเอง",
+                        example: "ねえ、駅はどこにある？",
+                        example_th: "นี่ สถานีรถไฟอยู่ตรงไหนเหรอ?",
+                        vocab: [
+                            { word: "駅 (Eki)", reading: "เอกิ", meaning: "สถานีรถไฟ" },
+                            { word: "どこ (Doko)", reading: "โดโคะ", meaning: "ที่ไหน" }
+                        ]
+                    }
+                }
+            }
+        };
+
+        // อ้างอิง DOM Elements
+        const sourceTextEl = document.getElementById('sourceText');
+        const charCountEl = document.getElementById('charCount');
+        const translateBtn = document.getElementById('translateBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const sourceLangSelect = document.getElementById('sourceLangSelect');
+        const sourceLangBadge = document.getElementById('sourceLangBadge');
+        const targetLangLabel = document.getElementById('targetLangLabel');
+        const langButtons = document.querySelectorAll('.lang-btn');
+        const moreLanguagesSelect = document.getElementById('moreLanguagesSelect');
+
+        const emptyState = document.getElementById('emptyState');
+        const loadingState = document.getElementById('loadingState');
+        const resultContent = document.getElementById('resultContent');
+        const errorState = document.getElementById('errorState');
+        const errorMessageEl = document.getElementById('errorMessage');
+        const resultActions = document.getElementById('resultActions');
+
+        const translatedMainText = document.getElementById('translatedMainText');
+        const pronunciationText = document.getElementById('pronunciationText');
+        const thaiPhoneticText = document.getElementById('thaiPhoneticText');
+        const meaningText = document.getElementById('meaningText');
+        const exampleSentence = document.getElementById('exampleSentence');
+        const exampleTranslation = document.getElementById('exampleTranslation');
+        const vocabPillsContainer = document.getElementById('vocabPillsContainer');
+        const vocabBreakdownBox = document.getElementById('vocabBreakdownBox');
+        const toneBadge = document.getElementById('toneBadge');
+
+        function initApp() {
+            const savedTheme = localStorage.getItem('ai_translator_theme');
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+                document.getElementById('moonIcon').classList.add('hidden');
+                document.getElementById('sunIcon').classList.remove('hidden');
+            }
+            updateSavedBadges();
+        }
+
+        function toggleDarkMode() {
+            const htmlEl = document.documentElement;
+            const isDark = htmlEl.classList.toggle('dark');
+            localStorage.setItem('ai_translator_theme', isDark ? 'dark' : 'light');
+
+            document.getElementById('moonIcon').classList.toggle('hidden', isDark);
+            document.getElementById('sunIcon').classList.toggle('hidden', !isDark);
+            showToast(isDark ? 'เปิดโหมดถนอมสายตา (Dark Mode)' : 'เปิดโหมดสว่างสีสันสดใส');
+        }
+
+        function openMobileGuide() {
+            document.getElementById('mobileGuideModal').classList.remove('hidden');
+        }
+
+        function closeMobileGuide() {
+            document.getElementById('mobileGuideModal').classList.add('hidden');
+        }
+
+        sourceTextEl.addEventListener('input', () => {
+            charCountEl.textContent = `${sourceTextEl.value.length} ตัวอักษร`;
+        });
+
+        sourceTextEl.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                translateText();
+            }
+        });
+
+        sourceLangSelect.addEventListener('change', (e) => {
+            const [name, code] = e.target.value.split('|');
+            currentSourceLang = name;
+            currentSourceCode = code;
+            sourceLangBadge.textContent = name;
+        });
+
+        function setTone(tone) {
+            currentTone = tone;
+            const politeBtn = document.getElementById('tonePoliteBtn');
+            const casualBtn = document.getElementById('toneCasualBtn');
+
+            if (tone === 'polite') {
+                politeBtn.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-blue-700 text-white shadow-sm flex items-center gap-1";
+                casualBtn.className = "px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white flex items-center gap-1";
+                toneBadge.textContent = "ระดับ: สุภาพ / ทางการ";
+            } else {
+                casualBtn.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-blue-700 text-white shadow-sm flex items-center gap-1";
+                politeBtn.className = "px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white flex items-center gap-1";
+                toneBadge.textContent = "ระดับ: เป็นกันเอง";
+            }
+
+            if (sourceTextEl.value.trim() !== '') {
+                translateText();
+            }
+        }
+
+        function swapLanguages() {
+            const oldSourceName = currentSourceLang;
+            const oldSourceCode = currentSourceCode;
+            const oldTargetName = currentTargetLang;
+            const oldTargetCode = currentLangCode;
+
+            let foundInSource = false;
+            for (let i = 0; i < sourceLangSelect.options.length; i++) {
+                if (sourceLangSelect.options[i].value === `${oldTargetName}|${oldTargetCode}`) {
+                    sourceLangSelect.selectedIndex = i;
+                    foundInSource = true;
+                    break;
+                }
+            }
+            if (!foundInSource) {
+                const opt = new Option(`${oldTargetName}`, `${oldTargetName}|${oldTargetCode}`);
+                sourceLangSelect.add(opt);
+                sourceLangSelect.value = `${oldTargetName}|${oldTargetCode}`;
+            }
+            currentSourceLang = oldTargetName;
+            currentSourceCode = oldTargetCode;
+            sourceLangBadge.textContent = oldTargetName;
+
+            setTargetLanguageUI(oldSourceName, oldSourceCode);
+
+            if (currentResultData && currentResultData.translatedText) {
+                sourceTextEl.value = currentResultData.translatedText;
+                charCountEl.textContent = `${sourceTextEl.value.length} ตัวอักษร`;
+                translateText();
+            } else {
+                showToast(`สลับภาษาเป็น ${currentSourceLang} → ${currentTargetLang}`);
+            }
+        }
+
+        function setTargetLanguageUI(langName, langCode) {
+            currentTargetLang = langName;
+            currentLangCode = langCode;
+            targetLangLabel.textContent = langName;
+
+            let matchedPill = false;
+            langButtons.forEach(b => {
+                b.className = "lang-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700";
+
+                if (b.dataset.code === langCode) {
+                    b.className = "lang-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-emerald-600 text-white shadow-sm ring-2 ring-emerald-600 ring-offset-1 dark:ring-offset-slate-900";
+                    matchedPill = true;
+                }
+            });
+
+            if (!matchedPill) {
+                moreLanguagesSelect.value = `${langName}|${langCode}`;
+            } else {
+                moreLanguagesSelect.selectedIndex = 0;
+            }
+        }
+
+        langButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                setTargetLanguageUI(btn.dataset.lang, btn.dataset.code);
+                if (sourceTextEl.value.trim() !== '') translateText();
+            });
+        });
+
+        moreLanguagesSelect.addEventListener('change', (e) => {
+            const val = e.target.value;
+            if (!val) return;
+            const [langName, langCode] = val.split('|');
+            setTargetLanguageUI(langName, langCode);
+            if (sourceTextEl.value.trim() !== '') translateText();
+        });
+
+        function useExample(text) {
+            if (currentSourceCode !== 'th-TH') {
+                sourceLangSelect.value = 'ไทย|th-TH';
+                currentSourceLang = 'ไทย';
+                currentSourceCode = 'th-TH';
+                sourceLangBadge.textContent = 'ไทย';
+            }
+            sourceTextEl.value = text;
+            charCountEl.textContent = `${text.length} ตัวอักษร`;
+            translateText();
+        }
+
+        clearBtn.addEventListener('click', () => {
+            sourceTextEl.value = '';
+            charCountEl.textContent = '0 ตัวอักษร';
+            currentResultData = null;
+            sourceTextEl.focus();
+            showState('empty');
+            resultActions.classList.add('opacity-45', 'pointer-events-none');
+        });
+
+        // ระบบพิมพ์ด้วยเสียง (Voice-to-Text)
+        let recognition = null;
+        let isListening = false;
+
+        function toggleVoiceInput() {
+            if (isListening) {
+                stopVoiceInput();
+                return;
+            }
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showToast('เบราว์เซอร์นี้ไม่รองรับการพิมพ์ด้วยเสียง');
+                return;
+            }
+
+            recognition = new SpeechRecognition();
+            recognition.lang = currentSourceCode;
+            recognition.interimResults = true;
+            recognition.continuous = false;
+
+            recognition.onstart = () => {
+                isListening = true;
+                document.getElementById('listeningBanner').classList.remove('hidden');
+                document.getElementById('micBtn').classList.add('mic-listening', 'bg-rose-600');
+                document.getElementById('micBtnText').textContent = 'กำลังฟัง...';
+            };
+
+            recognition.onresult = (event) => {
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+                sourceTextEl.value = transcript;
+                charCountEl.textContent = `${transcript.length} ตัวอักษร`;
+            };
+
+            recognition.onerror = (event) => {
+                stopVoiceInput();
+                if (event.error === 'not-allowed') {
+                    showToast('กรุณาอนุญาตให้เข้าถึงไมโครโฟน');
+                } else {
+                    showToast('ไม่ได้ยินเสียงพูด กรุณาลองใหม่อีกครั้ง');
+                }
+            };
+
+            recognition.onend = () => {
+                const hadText = sourceTextEl.value.trim().length > 0;
+                stopVoiceInput();
+                if (hadText) {
+                    translateText();
+                }
+            };
+
+            try {
+                recognition.start();
+            } catch (e) {
+                stopVoiceInput();
+            }
+        }
+
+        function stopVoiceInput() {
+            isListening = false;
+            if (recognition) {
+                try { recognition.stop(); } catch (e) {}
+            }
+            document.getElementById('listeningBanner').classList.add('hidden');
+            document.getElementById('micBtn').classList.remove('mic-listening', 'bg-rose-600');
+            document.getElementById('micBtnText').textContent = 'พูดเพื่อพิมพ์';
+        }
+
+        function showState(state) {
+            emptyState.classList.add('hidden');
+            loadingState.classList.add('hidden');
+            resultContent.classList.add('hidden');
+            errorState.classList.add('hidden');
+
+            if (state === 'empty') emptyState.classList.remove('hidden');
+            if (state === 'loading') loadingState.classList.remove('hidden');
+            if (state === 'result') resultContent.classList.remove('hidden');
+            if (state === 'error') errorState.classList.remove('hidden');
+        }
+
+        function setFontSize(size) {
+            currentFontSize = size;
+            const desktopBtns = {
+                normal: document.getElementById('btnFontNormal'),
+                large: document.getElementById('btnFontLarge'),
+                xlarge: document.getElementById('btnFontXLarge')
+            };
+            const mobileBtns = {
+                normal: document.getElementById('btnFontNormalMobile'),
+                large: document.getElementById('btnFontLargeMobile'),
+                xlarge: document.getElementById('btnFontXLargeMobile')
+            };
+
+            Object.values(desktopBtns).forEach(b => {
+                if (!b) return;
+                b.className = "px-2.5 py-1 text-xs font-medium rounded-lg transition-colors text-blue-100 hover:bg-white/10";
+            });
+            if (desktopBtns[size]) {
+                desktopBtns[size].className = "px-2.5 py-1 text-sm font-bold rounded-lg transition-colors bg-white text-blue-900 shadow-sm";
+            }
+
+            Object.values(mobileBtns).forEach(b => {
+                if (!b) return;
+                b.className = "px-2 py-1 text-xs font-semibold rounded-lg text-slate-700 dark:text-slate-300";
+            });
+            if (mobileBtns[size]) {
+                mobileBtns[size].className = "px-2 py-1 text-sm font-bold rounded-lg bg-white dark:bg-slate-700 text-blue-700 dark:text-blue-300 shadow-xs";
+            }
+
+            translatedMainText.classList.remove('text-2xl', 'sm:text-3xl', 'text-3xl', 'sm:text-4xl', 'lg:text-5xl', 'text-4xl', 'sm:text-5xl', 'lg:text-6xl');
+            if (size === 'normal') translatedMainText.classList.add('text-2xl', 'sm:text-3xl');
+            if (size === 'large') translatedMainText.classList.add('text-3xl', 'sm:text-4xl', 'lg:text-5xl');
+            if (size === 'xlarge') translatedMainText.classList.add('text-4xl', 'sm:text-5xl', 'lg:text-6xl');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 2500);
+        }
+
+        async function fetchWithRetry(url, options, maxRetries = 2) {
+            const delays = [800, 1600];
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    return await response.json();
+                } catch (err) {
+                    if (i === maxRetries - 1) throw err;
+                    await new Promise(resolve => setTimeout(resolve, delays[i]));
+                }
+            }
+        }
+
+        async function fallbackTranslate(text, targetLangName, targetLangCode, tone) {
+            const cleanText = text.trim();
+
+            if (builtInDictionary[cleanText] && builtInDictionary[cleanText][targetLangCode]) {
+                const entry = builtInDictionary[cleanText][targetLangCode][tone] || builtInDictionary[cleanText][targetLangCode]['polite'];
+                return {
+                    translatedText: entry.translation,
+                    pronunciation: entry.pronunciation,
+                    thaiPhonetic: entry.thai_reading,
+                    meaningAndNuance: entry.meaning,
+                    exampleSentence: entry.example,
+                    exampleTranslation: entry.example_th,
+                    vocabularyBreakdown: entry.vocab || []
+                };
+            }
+
+            const srcShort = currentSourceCode.split('-')[0];
+            const tgtShort = targetLangCode.split('-')[0];
+            const gtxUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(srcShort)}&tl=${encodeURIComponent(tgtShort)}&dt=t&dt=rm&q=${encodeURIComponent(cleanText)}`;
+            
+            try {
+                const res = await fetch(gtxUrl);
+                if (res.ok) {
+                    const json = await res.json();
+                    let translated = "";
+                    let romanization = "";
+
+                    if (Array.isArray(json[0])) {
+                        json[0].forEach(segment => {
+                            if (segment[0]) translated += segment[0];
+                            if (segment[2]) romanization += segment[2] + " ";
+                        });
+                    }
+
+                    translated = translated.trim();
+                    romanization = romanization.trim();
+
+                    if (translated) {
+                        const words = translated.split(/\s+/).filter(w => w.length > 1).slice(0, 5);
+                        const autoVocab = words.map(w => ({
+                            word: w.replace(/[.,!?。！？]/g, ''),
+                            reading: tgtShort === 'en' ? w.replace(/[.,!?]/g, '') : (romanization || '-'),
+                            meaning: 'คำศัพท์ในประโยค'
+                        }));
+
+                        return {
+                            translatedText: translated,
+                            pronunciation: romanization || (tgtShort === 'en' ? translated : "กดปุ่ม 'ฟัง' ด้านบนเพื่อฟังการออกเสียง"),
+                            thaiPhonetic: tgtShort === 'en' 
+                                ? `ออกเสียงตามคำแปล "${translated}" (กดปุ่มฟังเสียงได้)` 
+                                : (romanization ? `อ่านออกเสียงตามตัวโรมัน: ${romanization}` : "กดปุ่ม 'ฟัง' เพื่อฟังสำเนียงเจ้าของภาษา"),
+                            meaningAndNuance: `คำแปลภาษา${targetLangName} (${tone === 'polite' ? 'ระดับสุภาพ' : 'ระดับเป็นกันเอง'}) ของข้อความ "${cleanText}"`,
+                            exampleSentence: translated,
+                            exampleTranslation: cleanText,
+                            vocabularyBreakdown: autoVocab
+                        };
+                    }
+                }
+            } catch (e) {}
+
+            const pair = `${srcShort}|${tgtShort}`;
+            const myMemoryUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(cleanText)}&langpair=${encodeURIComponent(pair)}`;
+            const mmRes = await fetch(myMemoryUrl);
+            if (mmRes.ok) {
+                const mmData = await mmRes.json();
+                const translated = mmData?.responseData?.translatedText;
+                if (translated && !translated.includes("INVALID LANGUAGE")) {
+                    return {
+                        translatedText: translated,
+                        pronunciation: "กดปุ่ม 'ฟัง' ด้านบนเพื่อฟังเสียงอ่าน",
+                        thaiPhonetic: "สามารถกดปุ่มฟังเสียงเพื่อฟังการออกเสียงที่ถูกต้อง",
+                        meaningAndNuance: `คำแปลภาษา${targetLangName}ของข้อความ "${cleanText}"`,
+                        exampleSentence: translated,
+                        exampleTranslation: cleanText,
+                        vocabularyBreakdown: []
+                    };
+                }
+            }
+
+            throw new Error("ไม่สามารถเชื่อมต่อบริการแปลภาษาได้");
+        }
+
+        async function translateText() {
+            const text = sourceTextEl.value.trim();
+            if (!text) {
+                showToast('กรุณาพิมพ์หรือพูดข้อความที่ต้องการแปลก่อนครับ');
+                sourceTextEl.focus();
+                return;
+            }
+
+            showState('loading');
+            translateBtn.disabled = true;
+            translateBtn.classList.add('opacity-70', 'cursor-not-allowed');
+            resultActions.classList.add('opacity-45', 'pointer-events-none');
+
+            const toneInstruction = currentTone === 'polite' 
+                ? 'ใช้ระดับภาษาที่สุภาพ เป็นทางการ และให้เกียรติคู่สนทนา' 
+                : 'ใช้ระดับภาษาที่เป็นกันเอง สบายๆ เหมาะสำหรับพูดคุยกับเพื่อนสนิท';
+
+            const systemInstruction = `คุณคือผู้เชี่ยวชาญด้านการแปลภาษาและภาษาศาสตร์ระดับมืออาชีพ
+แปลข้อความจากภาษา "${currentSourceLang}" เป็นภาษา "${currentTargetLang}"
+เงื่อนไขระดับภาษา: ${toneInstruction}
+
+ส่งผลลัพธ์กลับเป็น JSON ตามโครงสร้างนี้เท่านั้น:
+1. translatedText: คำแปลหลักในภาษา "${currentTargetLang}"
+2. pronunciation: คำอ่านมาตรฐานสากล (พินอิน, โรมาจิ, หรือสัทอักษร IPA)
+3. thaiPhonetic: คำอ่านออกเสียงเทียบเป็นภาษาไทยที่อ่านตามได้ง่ายชัดเจน
+4. meaningAndNuance: คำอธิบายความหมาย ระดับความสุภาพ และบริบทการใช้งานเป็นภาษาไทย
+5. exampleSentence: ตัวอย่างประโยคสั้นๆ ในภาษา "${currentTargetLang}"
+6. exampleTranslation: คำแปลภาษาไทยของตัวอย่างประโยค
+7. vocabularyBreakdown: อาร์เรย์ของคำศัพท์สำคัญ 2-5 คำที่ปรากฏในคำแปล โดยแต่ละรายการประกอบด้วย word, reading, และ meaning`;
+
+            const payload = {
+                contents: [{
+                    parts: [{ text: `แปลข้อความนี้จากภาษา${currentSourceLang}เป็นภาษา${currentTargetLang}: "${text}"` }]
+                }],
+                systemInstruction: {
+                    parts: [{ text: systemInstruction }]
+                },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            translatedText: { type: "STRING" },
+                            pronunciation: { type: "STRING" },
+                            thaiPhonetic: { type: "STRING" },
+                            meaningAndNuance: { type: "STRING" },
+                            exampleSentence: { type: "STRING" },
+                            exampleTranslation: { type: "STRING" },
+                            vocabularyBreakdown: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        word: { type: "STRING" },
+                                        reading: { type: "STRING" },
+                                        meaning: { type: "STRING" }
+                                    },
+                                    required: ["word", "reading", "meaning"]
+                                }
+                            }
+                        },
+                        required: [
+                            "translatedText",
+                            "pronunciation",
+                            "thaiPhonetic",
+                            "meaningAndNuance",
+                            "exampleSentence",
+                            "exampleTranslation",
+                            "vocabularyBreakdown"
+                        ]
+                    }
+                }
+            };
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            try {
+                let data = null;
+                try {
+                    const result = await fetchWithRetry(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (rawText) data = JSON.parse(rawText);
+                } catch (e) {
+                    data = await fallbackTranslate(text, currentTargetLang, currentLangCode, currentTone);
+                }
+
+                if (!data || !data.translatedText) {
+                    data = await fallbackTranslate(text, currentTargetLang, currentLangCode, currentTone);
+                }
+
+                currentResultData = {
+                    id: Date.now(),
+                    sourceText: text,
+                    sourceLang: currentSourceLang,
+                    sourceCode: currentSourceCode,
+                    targetLang: currentTargetLang,
+                    targetCode: currentLangCode,
+                    tone: currentTone,
+                    ...data
+                };
+
+                renderTranslationResult(currentResultData);
+                addToHistory(currentResultData);
+
+            } catch (error) {
+                errorMessageEl.textContent = "ไม่สามารถเชื่อมต่อบริการแปลภาษาได้ในขณะนี้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง";
+                showState('error');
+            } finally {
+                translateBtn.disabled = false;
+                translateBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+            }
+        }
+
+        function renderTranslationResult(data) {
+            translatedMainText.textContent = data.translatedText || "-";
+            pronunciationText.textContent = data.pronunciation || "-";
+            thaiPhoneticText.textContent = data.thaiPhonetic ? `คำอ่านไทย: "${data.thaiPhonetic}"` : "";
+            meaningText.textContent = data.meaningAndNuance || "-";
+            exampleSentence.textContent = data.exampleSentence || "-";
+            exampleTranslation.textContent = data.exampleTranslation ? `แปลว่า: ${data.exampleTranslation}` : "";
+            toneBadge.textContent = data.tone === 'casual' ? 'ระดับ: เป็นกันเอง' : 'ระดับ: สุภาพ / ทางการ';
+
+            vocabPillsContainer.innerHTML = '';
+            if (Array.isArray(data.vocabularyBreakdown) && data.vocabularyBreakdown.length > 0) {
+                vocabBreakdownBox.classList.remove('hidden');
+                data.vocabularyBreakdown.forEach(item => {
+                    const pill = document.createElement('div');
+                    pill.className = "bg-white dark:bg-slate-800 border-2 border-emerald-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs flex flex-col shadow-2xs";
+                    pill.innerHTML = `
+                        <span class="font-bold text-emerald-900 dark:text-emerald-300 text-sm">${escapeHtml(item.word)}</span>
+                        <span class="text-amber-700 dark:text-amber-400 font-semibold">${escapeHtml(item.reading)}</span>
+                        <span class="text-slate-700 dark:text-slate-300 mt-0.5">${escapeHtml(item.meaning)}</span>
+                    `;
+                    vocabPillsContainer.appendChild(pill);
+                });
+            } else {
+                vocabBreakdownBox.classList.add('hidden');
+            }
+
+            updateFavoriteStarUI();
+            showState('result');
+            resultActions.classList.remove('opacity-45', 'pointer-events-none');
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        translateBtn.addEventListener('click', translateText);
+
+        function speakTranslation(rate = 0.95) {
+            const textToSpeak = translatedMainText.textContent;
+            if (!textToSpeak || textToSpeak === '-') return;
+
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(textToSpeak);
+                utterance.lang = currentLangCode;
+                utterance.rate = rate;
+                window.speechSynthesis.speak(utterance);
+            } else {
+                showToast('เบราว์เซอร์ของคุณไม่รองรับเสียงอ่าน');
+            }
+        }
+
+        function openFlashcard() {
+            if (!currentResultData) return;
+            document.getElementById('flashcardSource').textContent = currentResultData.sourceText;
+            document.getElementById('flashcardMain').textContent = currentResultData.translatedText;
+            document.getElementById('flashcardPronunciation').textContent = currentResultData.pronunciation;
+            document.getElementById('flashcardThaiReading').textContent = currentResultData.thaiPhonetic ? `(${currentResultData.thaiPhonetic})` : '';
+            document.getElementById('flashcardModal').classList.remove('hidden');
+        }
+
+        function closeFlashcard() {
+            document.getElementById('flashcardModal').classList.add('hidden');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeFlashcard();
+                closeMobileGuide();
+                if (!document.getElementById('historyDrawer').classList.contains('translate-x-full')) {
+                    toggleDrawer();
+                }
+            }
+        });
+
+        document.getElementById('copyBtn').addEventListener('click', () => {
+            const textToCopy = translatedMainText.textContent;
+            if (!textToCopy) return;
+            const temp = document.createElement('textarea');
+            temp.value = textToCopy;
+            temp.style.position = 'fixed';
+            temp.style.left = '-9999px';
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast('คัดลอกคำแปลเรียบร้อยแล้ว!');
+            } catch (e) {
+                showToast('ไม่สามารถคัดลอกข้อความได้');
+            } finally {
+                document.body.removeChild(temp);
+            }
+        });
+
+        function addToHistory(item) {
+            historyList = historyList.filter(h => !(h.sourceText === item.sourceText && h.targetCode === item.targetCode && h.tone === item.tone));
+            historyList.unshift(item);
+            if (historyList.length > 30) historyList.pop();
+            localStorage.setItem('ai_translator_history', JSON.stringify(historyList));
+            updateSavedBadges();
+        }
+
+        function isCurrentFavorite() {
+            if (!currentResultData) return false;
+            return favoritesList.some(f => f.sourceText === currentResultData.sourceText && f.targetCode === currentResultData.targetCode);
+        }
+
+        function toggleFavoriteCurrent() {
+            if (!currentResultData) return;
+            const existsIndex = favoritesList.findIndex(f => f.sourceText === currentResultData.sourceText && f.targetCode === currentResultData.targetCode);
+            
+            if (existsIndex >= 0) {
+                favoritesList.splice(existsIndex, 1);
+                showToast('นำออกจากรายการโปรดแล้ว');
+            } else {
+                favoritesList.unshift(currentResultData);
+                showToast('บันทึกในรายการโปรด ⭐️ เรียบร้อยแล้ว');
+            }
+
+            localStorage.setItem('ai_translator_favorites', JSON.stringify(favoritesList));
+            updateFavoriteStarUI();
+            updateSavedBadges();
+            if (!document.getElementById('historyDrawer').classList.contains('translate-x-full')) {
+                renderDrawerList();
+            }
+        }
+
+        function updateFavoriteStarUI() {
+            const starIcon = document.getElementById('starIcon');
+            const favBtn = document.getElementById('favoriteBtn');
+            if (isCurrentFavorite()) {
+                starIcon.setAttribute('fill', 'currentColor');
+                favBtn.classList.add('text-amber-500', 'border-amber-400', 'bg-amber-50', 'dark:bg-amber-950/50');
+                favBtn.classList.remove('text-slate-500');
+            } else {
+                starIcon.setAttribute('fill', 'none');
+                favBtn.classList.remove('text-amber-500', 'border-amber-400', 'bg-amber-50', 'dark:bg-amber-950/50');
+                favBtn.classList.add('text-slate-500');
+            }
+        }
+
+        function updateSavedBadges() {
+            const badge = document.getElementById('savedBadge');
+            const total = favoritesList.length;
+            if (total > 0) {
+                badge.textContent = total;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+            document.getElementById('favCountTab').textContent = favoritesList.length;
+            document.getElementById('histCountTab').textContent = historyList.length;
+        }
+
+        function toggleDrawer() {
+            const drawer = document.getElementById('historyDrawer');
+            const backdrop = document.getElementById('drawerBackdrop');
+            const isClosed = drawer.classList.contains('translate-x-full');
+
+            if (isClosed) {
+                renderDrawerList();
+                backdrop.classList.remove('hidden');
+                drawer.classList.remove('translate-x-full');
+            } else {
+                drawer.classList.add('translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        function switchDrawerTab(tab) {
+            currentDrawerTab = tab;
+            const favTab = document.getElementById('tabFavorites');
+            const histTab = document.getElementById('tabHistory');
+
+            if (tab === 'favorites') {
+                favTab.className = "flex-1 py-2.5 px-3 rounded-xl text-xs font-bold bg-blue-700 text-white shadow-sm transition-colors";
+                histTab.className = "flex-1 py-2.5 px-3 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 transition-colors";
+            } else {
+                histTab.className = "flex-1 py-2.5 px-3 rounded-xl text-xs font-bold bg-blue-700 text-white shadow-sm transition-colors";
+                favTab.className = "flex-1 py-2.5 px-3 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 transition-colors";
+            }
+            renderDrawerList();
+        }
+
+        function renderDrawerList() {
+            const container = document.getElementById('drawerListContainer');
+            const list = currentDrawerTab === 'favorites' ? favoritesList : historyList;
+            container.innerHTML = '';
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-slate-500 dark:text-slate-400">
+                        <p class="text-sm font-bold">${currentDrawerTab === 'favorites' ? 'ยังไม่มีรายการโปรด' : 'ยังไม่มีประวัติการแปล'}</p>
+                        <p class="text-xs mt-1">${currentDrawerTab === 'favorites' ? 'กดปุ่มรูปดาว ⭐️ ที่มุมขวาบนของคำแปลเพื่อบันทึก' : 'คำที่คุณแปลจะถูกเก็บไว้ที่นี่อัตโนมัติ'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = "p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 hover:bg-blue-50 dark:hover:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 cursor-pointer transition-all group";
+                card.innerHTML = `
+                    <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                        <span>${escapeHtml(item.sourceLang)} → ${escapeHtml(item.targetLang)}</span>
+                        <button type="button" onclick="deleteSavedItem(event, ${index})" class="text-rose-600 hover:underline px-1.5 py-0.5 rounded">ลบ</button>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 truncate">${escapeHtml(item.sourceText)}</p>
+                    <p class="text-base font-bold text-emerald-700 dark:text-emerald-300 mt-0.5 truncate">${escapeHtml(item.translatedText)}</p>
+                    ${item.thaiPhonetic ? `<p class="text-xs text-amber-700 dark:text-amber-400 font-medium mt-0.5 truncate">${escapeHtml(item.thaiPhonetic)}</p>` : ''}
+                `;
+                card.addEventListener('click', () => {
+                    loadSavedItem(item);
+                    toggleDrawer();
+                });
+                container.appendChild(card);
+            });
+        }
+
+        function loadSavedItem(item) {
+            sourceTextEl.value = item.sourceText;
+            charCountEl.textContent = `${item.sourceText.length} ตัวอักษร`;
+            setTargetLanguageUI(item.targetLang, item.targetCode);
+            currentResultData = item;
+            renderTranslationResult(item);
+        }
+
+        function deleteSavedItem(event, index) {
+            event.stopPropagation();
+            if (currentDrawerTab === 'favorites') {
+                favoritesList.splice(index, 1);
+                localStorage.setItem('ai_translator_favorites', JSON.stringify(favoritesList));
+            } else {
+                historyList.splice(index, 1);
+                localStorage.setItem('ai_translator_history', JSON.stringify(historyList));
+            }
+            updateSavedBadges();
+            updateFavoriteStarUI();
+            renderDrawerList();
+        }
+
+        function clearCurrentTabList() {
+            if (currentDrawerTab === 'favorites') {
+                favoritesList = [];
+                localStorage.setItem('ai_translator_favorites', '[]');
+            } else {
+                historyList = [];
+                localStorage.setItem('ai_translator_history', '[]');
+            }
+            updateSavedBadges();
+            updateFavoriteStarUI();
+            renderDrawerList();
+            showToast('ล้างรายการเรียบร้อยแล้ว');
+        }
+
+        initApp();
+    </script>
+</body>
+</html>
