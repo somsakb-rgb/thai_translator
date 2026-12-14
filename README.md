@@ -1,0 +1,2 @@
+# thai_translator
+โปรแกรมแปลภาษา
